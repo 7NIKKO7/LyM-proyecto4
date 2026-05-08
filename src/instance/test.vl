@@ -18,19 +18,19 @@ defmodule logicSystem
 
   [ label : kind ]
 
-  defrule (myOp x 1) -> (andOp y 2) end
+  defrule (myOp x 1 : Int) -> (andOp y 2 : Int) end
 
-  defexpression (myOp x 1) end
+  defexpression (myOp x 1 : Int) end
 
-  defexpression forall n in intType . (andOp n 0) end
+  defexpression forall n in intType . (andOp n 0 : Int) end
 
-  defexpression exists m in boolType . (myOp m 1) end
+  defexpression exists m in boolType . (myOp m true : Bool) end
 
   defexpression x = y end
 
-  defexpression (andOp x 1) or (myOp y 2) end
+  defexpression (andOp x 1 : Int) or (myOp y 2 : Int) end
 
-  defexpression neg (myOp x 1) end
+  defexpression neg (myOp x 1 : Int) end
 
   defexpression x and y end
 
