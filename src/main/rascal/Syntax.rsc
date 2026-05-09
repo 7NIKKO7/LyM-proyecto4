@@ -7,7 +7,7 @@ lexical IntLiteral  = [0-9]+ !>> [0-9];
 lexical FloatLiteral= [0-9]+ "." [0-9]+ !>> [0-9];
 lexical CharLiteral = [\'] [a-zA-Z0-9\-] [\'];
 // Punto 4: nuevos literales
-lexical BoolLiteral   = "true" | "false";
+keyword BoolLiteral = "true" | "false";
 lexical StringLiteral = "\"" ![\"\n]* "\"";
 lexical Arrow = [\-] [\>];
 // Reserved keywords
@@ -31,7 +31,16 @@ syntax AttrDecl = attrDecl: "[" {Attribute ","}+ "]";
 syntax RelDecl = relDecl: "defer" Id ":" Type "end";
 // Atributos
 syntax Attribute = attr: Id (":" Id)?;
-syntax Type = typeArrow: Id Arrow Type | typeBase:  Id;
+syntax Type
+    = typeArrow: TypeBase Arrow Type
+    | typeBase: TypeBase;
+
+syntax TypeBase
+    = typeId: Id
+    | typeInt: "Int"
+    | typeBool: "Bool"
+    | typeChar: "Char"
+    | typeString: "String";
 // expresion
 // Añadimos ecuación
 syntax Expression = QuantifiedExpression | LogicalExpression | Equation;

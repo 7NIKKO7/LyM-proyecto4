@@ -1,0 +1,13 @@
+defmodule ErrorModule
+
+defspace Natural end
+defoperator plus : Natural -> Natural -> Natural end
+defvar x : Natural end
+
+defexpression (plus 1:Bool 2:Int) end
+
+defexpression (plus 'a':String x) end
+
+[plus : Natural, unknown]
+
+end

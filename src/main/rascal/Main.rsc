@@ -2,14 +2,19 @@ module Main
 
 import IO;
 import ParseTree;
+
 import Parser;
 import Syntax;
+import TypeChecker;
 
 void main() {
-    loc file = |project://verilangproject/instance/test.vl|;
-    println("Parsing <file>...");
+    loc file = |project://verilangproject/src/instance/test.vl|;
+
+    println("=== Parsing <file> ===");
     start[Module] tree = parseVeriLang(file);
-    println("Parsing OK.");
-    println("Result:");
+    println("Parse OK.");
     println(tree);
+    println();
+
+    runCheck(file);
 }
