@@ -20,7 +20,7 @@ data TypeAnnotation = annInt() | annBool() | annChar() | annString() | annId(str
 
 data Expression = forallExpr(str var, Type domain, Expression body) | existsExpr(str var, Type domain, Expression body) | equation(Value lhs, Value rhs) | equivExpr(list[Disjunction] disjuncts) | disjunction(list[Conjunction] conjuncts)
 
-    | conjunction(list[UnaryExpression] unaries) | negExpr(UnaryExpression inner) | opApp(OperatorApplication app) | varRef(str name) | parenExpr(Expression inner);
+    | conjunction(list[UnaryExpression] unaries) | negExpr(UnaryExpression expr) | opApp(OperatorApplication app) | varRef(str name) | parenExpr(Expression inner);
 
 data Disjunction = disjunct(list[Conjunction] conjuncts);
 

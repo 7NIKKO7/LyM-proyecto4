@@ -8,7 +8,7 @@ import Syntax;
 import TypeChecker;
 
 void main() {
-    loc file = |project://verilangproject/src/instance/testerrors.vl|;
+    loc file = |project://verilangproject/src/instance/test.vl|;
 
     println("=== Parsing <file> ===");
     start[Module] tree = parseVeriLang(file);
