@@ -7,7 +7,7 @@ lexical IntLiteral  = [0-9]+ !>> [0-9];
 lexical FloatLiteral= [0-9]+ "." [0-9]+ !>> [0-9];
 lexical CharLiteral = [\'] [a-zA-Z0-9\-] [\'];
 // Punto 4: nuevos literales
-keyword BoolLiteral = "true" | "false";
+lexical BoolLiteral = "true" | "false";
 lexical StringLiteral = "\"" ![\"\n]* "\"";
 lexical Arrow = [\-] [\>];
 // Reserved keywords
@@ -52,8 +52,7 @@ syntax Conjunction = conjunct: UnaryExpression ("and" UnaryExpression)*;
 syntax UnaryExpression = negExpr: "neg" UnaryExpression | primExpr: PrimaryExpression;
 syntax PrimaryExpression = opApp:     OperatorApplication | varRef:    Id | parenExpr: "(" Expression ")";
 // Criterio 3: OperatorApplication takes Value+, not Expression+
-syntax OperatorApplication = opApp: "(" Id Value+ ")"
-    ;
+syntax OperatorApplication = opApp: "(" Id Value Value* ")";
 // Punto 4: anotaciones de tipo para valores
 syntax TypeAnnotation = annInt: "Int" | annBool: "Bool" | annChar: "Char" | annString: "String" | annId: Id;
 // Value: variables o literales como tal solas, ahora con anotacion de tipo opcional

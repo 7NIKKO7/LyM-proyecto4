@@ -1,0 +1,18 @@
+defmodule errormodule
+
+defspace natural end
+defspace boolspace end
+
+defoperator plus : natural -> natural -> natural end
+
+defvar x : natural end
+defvar flag : boolspace end
+
+defexpression (plus 1:Bool 2:Int) end
+
+defexpression (plus 1:Int 3:Char) end
+
+[plus : natural, unknownVar : natural]
+
+end
+
