@@ -26,20 +26,26 @@ class LangService {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    // sube un nivel desde kotlin-app/ para llegar a la raíz del proyecto
+    // Layout real del proyecto:
+    //   verilangproject/
+    //   ├── rascal-shell-stable.jar
+    //   ├── src/
+    //   │   ├── main/rascal/RunnerJson.rsc   (módulo Rascal)
+    //   │   └── kotlin-app/                  (esta app — cwd al correr)
+    // sube dos niveles desde kotlin-app/ para llegar a la raíz del proyecto.
     private val projectRoot: File by lazy {
         val cwd = File(System.getProperty("user.dir"))
-        val candidate = cwd.resolve("../rascal-shell-stable.jar")
-        if (candidate.exists()) cwd.resolve("..").canonicalFile
-        else {
-            val alt = cwd.parentFile
-            if (alt?.resolve("rascal-shell-stable.jar")?.exists() == true) alt
-            else cwd.resolve("..").canonicalFile
-        }
+        // probar cwd/../.. (cuando se corre desde src/kotlin-app)
+        val twoUp = cwd.resolve("../..").canonicalFile
+        if (twoUp.resolve("rascal-shell-stable.jar").exists()) twoUp
+        // fallback: cwd/.. (layout "kotlin-app al lado del jar")
+        else if (cwd.resolve("../rascal-shell-stable.jar").exists()) cwd.resolve("..").canonicalFile
+        else twoUp
     }
 
     private val rascalJar: File get() = projectRoot.resolve("rascal-shell-stable.jar")
-    private val srcDir: File get() = projectRoot.resolve("src")
+    // Los .rsc están en src/main/rascal/ (donde Rascal busca por nombre de módulo plano)
+    private val srcDir: File get() = projectRoot.resolve("src/main/rascal")
 
     
     //recibe la ruta absoluta del archivo fuente y devuelve el RunResult
@@ -75,19 +81,22 @@ class LangService {
         if (!rascalJar.exists())
             throw RuntimeException("No se encontró rascal-shell-stable.jar en ${rascalJar.absolutePath}")
         if (!srcDir.exists())
-            throw RuntimeException("No se encontró el directorio src/ en ${srcDir.absolutePath}")
+            throw RuntimeException("No se encontró el directorio de fuentes Rascal en ${srcDir.absolutePath}")
 
         val cmd = listOf(
             "java",
             "-Dfile.encoding=UTF-8",
-            "-Drascal.projectPath=${srcDir.absolutePath}",
+            // projectPath debe apuntar a la raíz del proyecto Rascal (donde vive META-INF/RASCAL.MF),
+            // NO a la carpeta de fuentes. El manifest dice "Source: src/main/rascal".
+            "-Drascal.projectPath=${projectRoot.absolutePath}",
             "-jar", rascalJar.absolutePath,
-            "verilang::RunnerJson",
+            // El módulo RunnerJson.rsc está declarado como `module RunnerJson` (sin namespace)
+            "RunnerJson",
             filePath
         )
 
         val process = ProcessBuilder(cmd)
-            .directory(srcDir)
+            .directory(projectRoot)
             .redirectErrorStream(false)
             .start()
         process.outputStream.close()
