@@ -26,25 +26,15 @@ class LangService {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    // Layout real del proyecto:
-    //   verilangproject/
-    //   ├── rascal-shell-stable.jar
-    //   ├── src/
-    //   │   ├── main/rascal/RunnerJson.rsc   (módulo Rascal)
-    //   │   └── kotlin-app/                  (esta app — cwd al correr)
-    // sube dos niveles desde kotlin-app/ para llegar a la raíz del proyecto.
     private val projectRoot: File by lazy {
         val cwd = File(System.getProperty("user.dir"))
-        // probar cwd/../.. (cuando se corre desde src/kotlin-app)
         val twoUp = cwd.resolve("../..").canonicalFile
         if (twoUp.resolve("rascal-shell-stable.jar").exists()) twoUp
-        // fallback: cwd/.. (layout "kotlin-app al lado del jar")
         else if (cwd.resolve("../rascal-shell-stable.jar").exists()) cwd.resolve("..").canonicalFile
         else twoUp
     }
 
     private val rascalJar: File get() = projectRoot.resolve("rascal-shell-stable.jar")
-    // Los .rsc están en src/main/rascal/ (donde Rascal busca por nombre de módulo plano)
     private val srcDir: File get() = projectRoot.resolve("src/main/rascal")
 
     
@@ -86,11 +76,8 @@ class LangService {
         val cmd = listOf(
             "java",
             "-Dfile.encoding=UTF-8",
-            // projectPath debe apuntar a la raíz del proyecto Rascal (donde vive META-INF/RASCAL.MF),
-            // NO a la carpeta de fuentes. El manifest dice "Source: src/main/rascal".
             "-Drascal.projectPath=${projectRoot.absolutePath}",
             "-jar", rascalJar.absolutePath,
-            // El módulo RunnerJson.rsc está declarado como `module RunnerJson` (sin namespace)
             "RunnerJson",
             filePath
         )
